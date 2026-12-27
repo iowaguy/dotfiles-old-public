@@ -1,10 +1,12 @@
-{ pkgs, config, ... }:
+{ pkgs, config, pkgsUnstable, ... }:
 
 let
   dag = config.lib.dag;
 in {
   services.ssh-agent.enable = true;
   programs.ssh = {
+    package = pkgsUnstable.openssh;
+
     enableDefaultConfig = false;
     enable = true;
     settings = {
@@ -13,6 +15,8 @@ in {
             TERM=xterm-256color
         '';
         serverAliveInterval = 240;
+        KexAlgorithms = "^mlkem768x25519-sha256";
+
       };
       "pi.hole" = {
         hostname = "pi.hole";
@@ -22,43 +26,24 @@ in {
         hostname = "acadia";
         user = "ben";
       };
-      "ngrok-acadia" = {
-        hostname = "0.tcp.eu.ngrok.io";
-        user = "ben";
-        port = 19673;
-      };
       # "acadia" = {
       #   hostname = "acadia-wg-tunnel";
       #   user = "ben";
       # };
-      "achtung" = {
+      "login-achtung" = {
         forwardAgent = true;
         hostname = "achtung.ccs.neu.edu";
         user = "bweintraub";
       };
-      "dome" = dag.entryAfter [ "achtung" ] {
-        hostname = "192.168.2.55";
-        proxyJump = "achtung";
+      "zion*" = dag.entryAfter [ "login-achtung" ] {
+        proxyJump = "login-achtung";
         user = "bweintraub";
         forwardAgent = true;
       };
-      "hood" = dag.entryAfter [ "achtung" ] {
-        hostname = "192.168.2.56";
-        proxyJump = "achtung";
+      "achtung*" = dag.entryAfter [ "login-achtung" ] {
+        proxyJump = "login-achtung";
         user = "bweintraub";
         forwardAgent = true;
-      };
-      "zion*" = dag.entryAfter [ "achtung" ] {
-        proxyJump = "achtung";
-        user = "bweintraub";
-        forwardAgent = true;
-      };
-      "honeypot" = dag.entryAfter [ "zion*" ] {
-        port = 2222;
-        proxyJump = "zion01";
-        user = "honeypot";
-        forwardAgent = true;
-        hostname = "localhost";
       };
       "khoury-login" = {
         hostname = "login.khoury.northeastern.edu";

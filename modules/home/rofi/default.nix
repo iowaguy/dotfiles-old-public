@@ -1,6 +1,24 @@
-{ pkgs, rofi-theme, ... }:
+{ config, pkgs, rofi-theme, ... }:
 
 let
+  # my replacement for the unmaintained rofi-pass
+  passRofi = pkgs.writeShellApplication {
+    name = "pass-rofi";
+    runtimeInputs = [
+      config.programs.rofi.finalPackage
+      config.programs.password-store.package
+    ] ++ (with pkgs; [
+      coreutils
+      findutils
+      gnused
+      libnotify
+      xclip
+      xdg-utils
+      xdotool
+    ]);
+    text = builtins.readFile ./pass-rofi.sh;
+  };
+
   customRofiTheme = pkgs.writeText "custom-theme.rasi" ''
     @import "${rofi-theme}/themes/rounded-nord-dark.rasi"
 
@@ -41,11 +59,12 @@ let
   '';
 in
 {
+  home.packages = [ passRofi ];
+
   programs.rofi = {
     enable = true;
     theme = "${customRofiTheme}";
-    terminal = "${pkgs.alacritty}/bin/alacritty";
-    extraConfig = {
+    settings = {
       modes = "drun,ssh,calc,file-browser-extended";
       show-icons = true;
       display-drun = "Run";
@@ -54,16 +73,7 @@ in
       display-file-browser-extended = "Files";
       sidebar-mode = true;
       monitor = -1; # show rofi on the monitor presently in focus
-    };
-    pass = {
-      enable = true;
-      stores = [".password-store"];
-      extraConfig = ''
-        URL_field='url'
-        USERNAME_field='login'
-        AUTOTYPE_field='autotype'
-        help_color='#4872FF'
-      '';
+      terminal = "${pkgs.alacritty}/bin/alacritty";
     };
 
     plugins = with pkgs; [

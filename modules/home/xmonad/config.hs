@@ -147,7 +147,7 @@ myKeys :: KeyMask -> [((ButtonMask, KeySym), X ())]
 myKeys modMask =
   [ ((noModMask, xK_Print), spawn "flameshot gui"),
     ((modMask, xK_d), spawn launcherString),
-    ((modMask .|. shiftMask, xK_p), spawn "rofi-pass"),
+    ((modMask .|. shiftMask, xK_p), spawn "pass-rofi"),
     ((modMask .|. shiftMask, xK_q), kill),
     ((noModMask, _XF86AudioRaiseVolume), spawn "wpctl set-volume @DEFAULT_AUDIO_SINK@ 10%+ && $refresh_i3status"),
     ((noModMask, _XF86AudioLowerVolume), spawn "wpctl set-volume @DEFAULT_AUDIO_SINK@ 10%- && $refresh_i3status"),

@@ -3,7 +3,9 @@ attrs@{ pkgs, pkgsUnstable, inputs, ... }:
 let
   defaultPkgs = with pkgs; [
     mongodb-compass               # A GUI for MongoDB
-    texlive.combined.scheme-full  # Don't want to rebuild frequently b/c it's big
+    # unstable's rubber fails its python metadata check; stable is cached
+    rubber                        # a nice tool for compiling latex
+    texliveFull                   # Don't want to rebuild frequently b/c it's big
     zotero                        # Citation manager
 
     # These must come from the same nixpkgs as the system's NetworkManager
@@ -24,12 +26,11 @@ let
     dig
     discord                       # A chat client
     docker-compose
-    drawio                        # Good for drawing finite state machines
     feh
     gnumake                       # 'make' command
     hlint                         # Linter for Haskell
     jdk17
-    jetbrains.idea                # IntelliJ IDEA Java IDE
+    intellij-idea                # IntelliJ IDEA Java IDE
     karere                        # Whatsapp for Linux
     mosh                          # A connectionless ssh replacement
     mtr                           # MyTraceroute. A nice network debugging tool
@@ -38,7 +39,6 @@ let
     paprefs                       # pulseaudio preferences
     pasystray                     # pulseaudio systray
     python314Packages.tqdm
-    rubber                        # a nice tool for compiling latex
     signal-desktop
     spotify                       # Musics
     telegram-desktop
@@ -60,8 +60,10 @@ let
       hpkgs.xmonad
       hpkgs.xmonad-contrib
       hpkgs.xmonad-extras
-      hpkgs.haskell-language-server
     ])) # ghci with packages needed for debugging xmonad
+    # Kept out of the ghc env above: as a library it drags its deps' binaries
+    # (cabal, hlint, ...) into the env's bin, which collide with the ones here.
+    haskell-language-server
     hwatch                        # A modern alternative to the watch command
     inetutils
     jq
@@ -145,9 +147,9 @@ in {
     # Enable xdg portal
     portal = {
       enable = true;
-      extraPortals = [ pkgs.kdePackages.xdg-desktop-portal-kde ];
+      extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
       xdgOpenUsePortal = true;
-      config.common.default = "kde";
+      config.common.default = "gtk";
     };
   };
 

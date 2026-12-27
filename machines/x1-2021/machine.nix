@@ -27,7 +27,12 @@ in
     ];
 
     # get completion for system packages (e.g. systemd).
-    pathsToLink = [ "/share/zsh" ];
+    pathsToLink = [
+      "/share/zsh"
+      # Needed by home-manager xdg.portal (Plasma used to link these)
+      "/share/applications"
+      "/share/xdg-desktop-portal"
+    ];
   };
 
   nixpkgs.config = {
@@ -43,8 +48,6 @@ in
     kernel.sysctl = {
       "kernel.sysrq" = 255;
     };
-    # NOTE force downgrade kernel because of screen flickering bug in 6.1. Try new kernel after 23.11 release.
-    kernelPackages = pkgs.linuxPackages_5_15;
 
     supportedFilesystems = [ "zfs" ];
     loader = {
@@ -114,7 +117,7 @@ in
       touchpad.clickMethod = "clickfinger";
     };
 
-    displayManager.defaultSession = "plasmax11";
+    displayManager.defaultSession = "none+xmonad";
     # displayManager.defaultSession = "xfce+i3";
     # displayManager.defaultSession = "xfce+xmonad";
 
@@ -152,7 +155,6 @@ in
         enable = true;
         support32Bit = true;
       };
-      jack.enable = true;
     };
   };
 
@@ -191,6 +193,14 @@ in
       storageDriver = "zfs";
     };
     libvirtd.enable = true;
+  };
+
+  # Pin ids for this host's service users: /var/lib/nixos is not persisted,
+  # so unpinned ids get reassigned on reboot. (Group ids live in
+  # modules/system/groups.)
+  users.users = {
+    colord.uid = 978;
+    wpa_supplicant.uid = 982;
   };
 
   # This value determines the NixOS release from which the default

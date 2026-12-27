@@ -12,7 +12,7 @@
     pyright # Typechecking in python
 
     # Dictionaries for spelling good
-    (aspellWithDicts (dicts: with dicts; [ en en-computers en-science ]))
+    (aspellWithDicts (dicts: with dicts; [ en ]))
 
     nixfmt # Autoformatting nix code
     nil # lsp for nix

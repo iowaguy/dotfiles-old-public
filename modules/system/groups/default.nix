@@ -14,5 +14,9 @@
     sshd.gid = 995;
     systemd-coredump.gid = 994;
     systemd-oom.gid = 989;
+    colord.gid = 978;
+    lpadmin.gid = 981;
+    resolvconf.gid = 987;
+    wpa_supplicant.gid = 979;
   };
 }

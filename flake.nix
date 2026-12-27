@@ -2,7 +2,7 @@
   description = "My NixOS configuration flake";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     nur = {
       url = "github:nix-community/NUR";
@@ -11,7 +11,7 @@
     impermanence.url = "github:nix-community/impermanence";
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -27,6 +27,11 @@
     pkgs = import nixpkgs {
       inherit system;
       config.allowUnfree = true;
+      # Zotero bundles Firefox ESR 140 (EOL 2026-10-13). Remove once nixpkgs
+      # moves Zotero to a supported ESR.
+      config.permittedInsecurePackages = [
+        "firefox-esr-140-bin-unwrapped-140.17.0esr"
+      ];
       overlays = [ nur.overlays.default ];
     };
     pkgsUnstable = import nixpkgs-unstable {
